@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이번 주 점심 메뉴 후보</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #5f6b7a;
+    --line: #d9e0e8;
+    --head: #2f5d8a;
+    --head-text: #ffffff;
+    --accent: #e8f0f9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 2px 10px rgba(31, 41, 51, 0.06);
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    line-height: 1.35;
+  }
+  .period {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0 0 10px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--head);
+    color: var(--head-text);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) {
+    background: var(--accent);
+  }
+  tbody tr:hover {
+    background: #dce8f5;
+  }
+  td.day {
+    font-weight: 700;
+    white-space: nowrap;
+    width: 16%;
+  }
+  td.menu {
+    font-weight: 700;
+    white-space: nowrap;
+    width: 24%;
+  }
+  .note {
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>이번 주 점심 메뉴 후보</h1>
+    <p class="period">2026년 12월 21일 월요일 ~ 12월 27일 일요일</p>
+
+    <table>
+      <caption>메뉴 후보 5개</caption>
+      <thead>
+        <tr>
+          <th scope="col">요일</th>
+          <th scope="col">메뉴</th>
+          <th scope="col">메뉴 구성</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="day">월요일</td>
+          <td class="menu">김치찌개 정식</td>
+          <td>김치찌개, 계란말이, 잡곡밥, 배추김치</td>
+        </tr>
+        <tr>
+          <td class="day">화요일</td>
+          <td class="menu">제육볶음 정식</td>
+          <td>제육볶음, 된장국, 잡곡밥, 상추쌈</td>
+        </tr>
+        <tr>
+          <td class="day">수요일</td>
+          <td class="menu">비빔밥</td>
+          <td>돌솥비빔밥, 된장국, 단무지</td>
+        </tr>
+        <tr>
+          <td class="day">목요일</td>
+          <td class="menu">돈가스 정식</td>
+          <td>돈가스, 수프, 샐러드, 잡곡밥</td>
+        </tr>
+        <tr>
+          <td class="day">금요일</td>
+          <td class="menu">카레라이스</td>
+          <td>카레라이스, 미역국, 단무지</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="note">※ 5개 후보이며, 요일별로 하나씩 배정했습니다. 취향에 따라 메뉴를 바꿔도 됩니다.</p>
+  </main>
+</body>
+</html>

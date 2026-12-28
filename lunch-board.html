@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이번 주 점심 메뉴</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --text: #1b2430;
+    --muted: #4b5563;
+    --line: #c9d3de;
+    --brand: #1f4e79;
+    --brand-dark: #173c5d;
+    --brand-soft: #dce8f4;
+    --accent-soft: #e8f0f9;
+    --chip-line: #b9cde2;
+    --focus: #0b5c9e;
+  }
+
+  * { box-sizing: border-box; }
+
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", "Nanum Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .page-head {
+    background: var(--brand);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 20px 18px;
+  }
+
+  .page-head h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.35rem, 5vw, 1.9rem);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .page-head p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #dde7f0;
+  }
+
+  .search-panel {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .search-panel label {
+    display: block;
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+
+  .search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #menuSearch {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 12px 14px;
+    font: inherit;
+    color: var(--text);
+    background: #ffffff;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+  }
+
+  #menuSearch::placeholder {
+    color: #5b6673;
+  }
+
+  #menuSearch:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--brand);
+  }
+
+  #resetSearch {
+    padding: 12px 16px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--brand);
+    background: #ffffff;
+    border: 1px solid var(--brand);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  #resetSearch:hover:not(:disabled) {
+    background: var(--brand-soft);
+  }
+
+  #resetSearch:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  #resetSearch:disabled {
+    color: #6b7280;
+    border-color: #b9c2cc;
+    cursor: default;
+    background: #f3f5f8;
+  }
+
+  .search-hint {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  #searchStatus {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .grid {
+    margin-top: 16px;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .day {
+    padding: 3px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--brand);
+    border-radius: 999px;
+  }
+
+  .date {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .card__menu {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .composition-label {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    padding: 4px 10px;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--accent-soft);
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+  }
+
+  .toggle {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 9px 14px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--brand);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .toggle:hover {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  .toggle:focus-visible,
+  .panel:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .panel {
+    margin: 0;
+    padding: 12px 14px;
+    background: #f7f9fc;
+    border: 1px solid var(--chip-line);
+    border-radius: 10px;
+  }
+
+  .panel h3 {
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+  }
+
+  .panel ol {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .panel ol li {
+    margin: 2px 0;
+  }
+
+  .panel .panel-meta {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .empty {
+    margin: 16px 0 0;
+    padding: 20px 16px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    color: var(--muted);
+  }
+
+  .note {
+    margin: 20px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .section-title {
+    margin: 22px 0 10px;
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+
+  @media (min-width: 30rem) {
+    body { padding: 24px; }
+    .page-head { padding: 24px 26px; }
+    .search-panel { padding: 18px; }
+    .card { padding: 18px; }
+  }
+
+  @media print {
+    @page { margin: 12mm; }
+
+    body {
+      padding: 0;
+      background: #ffffff;
+      color: #000000;
+      font-size: 11pt;
+    }
+
+    .wrap { max-width: none; }
+
+    .page-head {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #666666;
+      padding: 10mm 8mm;
+    }
+
+    .page-head p { color: #333333; }
+
+    .search-panel,
+    .reset,
+    #searchStatus,
+    .toggle {
+      display: none !important;
+    }
+
+    .grid {
+      display: block;
+      margin-top: 6mm;
+    }
+
+    .card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin: 0 0 5mm;
+      padding: 5mm;
+      border: 1px solid #888888;
+      box-shadow: none;
+    }
+
+    .panel[hidden] {
+      display: block !important;
+    }
+
+    .chip,
+    .day {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .note {
+      color: #333333;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <h1>이번 주 점심 메뉴</h1>
+    <p>2026년 12월 21일 월요일 ~ 12월 27일 일요일 · 요일별 메뉴 5가지</p>
+  </header>
+
+  <main>
+    <section class="search-panel" aria-labelledby="searchTitle">
+      <h2 id="searchTitle">메뉴 찾기</h2>
+      <label for="menuSearch">메뉴나 재료 이름으로 찾기</label>
+      <div class="search-row">
+        <input id="menuSearch" type="search" placeholder="예: 김치찌개, 잡곡밥, 단무지" autocomplete="off" enterkeyhint="search" aria-describedby="searchHint searchStatus">
+        <button id="resetSearch" type="button" class="reset" disabled>전체 보기</button>
+      </div>
+      <p id="searchHint" class="search-hint">메뉴명과 구성 항목(재료) 이름으로 찾을 수 있어요. 입력하면 맞는 메뉴만 보여 줍니다.</p>
+      <p id="searchStatus" role="status" aria-live="polite" aria-atomic="true">전체 5개 메뉴를 표시합니다.</p>
+    </section>
+
+    <section aria-labelledby="menuTitle">
+      <h2 id="menuTitle" class="section-title">요일별 점심 메뉴</h2>
+      <div id="menuGrid" class="grid">
+        <article class="card" data-keywords="월요일 김치찌개 정식 김치찌개 계란말이 잡곡밥 배추김치">
+          <div class="card__top">
+            <span class="day">월요일</span>
+            <span class="date">12월 21일</span>
+          </div>
+          <h3 class="card__menu">김치찌개 정식</h3>
+          <p class="composition-label" id="comp-label-1">메뉴 구성</p>
+          <ul class="chips" aria-labelledby="comp-label-1">
+            <li class="chip">김치찌개</li>
+            <li class="chip">계란말이</li>
+            <li class="chip">잡곡밥</li>
+            <li class="chip">배추김치</li>
+          </ul>
+          <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-1">메뉴 구성 자세히 보기</button>
+          <div class="panel" id="panel-1" hidden>
+            <h3>메뉴 구성</h3>
+            <ol>
+              <li>김치찌개</li>
+              <li>계란말이</li>
+              <li>잡곡밥</li>
+              <li>배추김치</li>
+            </ol>
+            <p class="panel-meta">2026년 12월 21일 월요일 · 4가지</p>
+          </div>
+        </article>
+
+        <article class="card" data-keywords="화요일 제육볶음 정식 제육볶음 된장국 잡곡밥 상추쌈">
+          <div class="card__top">
+            <span class="day">화요일</span>
+            <span class="date">12월 22일</span>
+          </div>
+          <h3 class="card__menu">제육볶음 정식</h3>
+          <p class="composition-label" id="comp-label-2">메뉴 구성</p>
+          <ul class="chips" aria-labelledby="comp-label-2">
+            <li class="chip">제육볶음</li>
+            <li class="chip">된장국</li>
+            <li class="chip">잡곡밥</li>
+            <li class="chip">상추쌈</li>
+          </ul>
+          <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-2">메뉴 구성 자세히 보기</button>
+          <div class="panel" id="panel-2" hidden>
+            <h3>메뉴 구성</h3>
+            <ol>
+              <li>제육볶음</li>
+              <li>된장국</li>
+              <li>잡곡밥</li>
+              <li>상추쌈</li>
+            </ol>
+            <p class="panel-meta">2026년 12월 22일 화요일 · 4가지</p>
+          </div>
+        </article>
+
+        <article class="card" data-keywords="수요일 비빔밥 돌솥비빔밥 된장국 단무지">
+          <div class="card__top">
+            <span class="day">수요일</span>
+            <span class="date">12월 23일</span>
+          </div>
+          <h3 class="card__menu">비빔밥</h3>
+          <p class="composition-label" id="comp-label-3">메뉴 구성</p>
+          <ul class="chips" aria-labelledby="comp-label-3">
+            <li class="chip">돌솥비빔밥</li>
+            <li class="chip">된장국</li>
+            <li class="chip">단무지</li>
+          </ul>
+          <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-3">메뉴 구성 자세히 보기</button>
+          <div class="panel" id="panel-3" hidden>
+            <h3>메뉴 구성</h3>
+            <ol>
+              <li>돌솥비빔밥</li>
+              <li>된장국</li>
+              <li>단무지</li>
+            </ol>
+            <p class="panel-meta">2026년 12월 23일 수요일 · 3가지</p>
+          </div>
+        </article>
+
+        <article class="card" data-keywords="목요일 돈가스 정식 돈가스 수프 샐러드 잡곡밥">
+          <div class="card__top">
+            <span class="day">목요일</span>
+            <span class="date">12월 24일</span>
+          </div>
+          <h3 class="card__menu">돈가스 정식</h3>
+          <p class="composition-label" id="comp-label-4">메뉴 구성</p>
+          <ul class="chips" aria-labelledby="comp-label-4">
+            <li class="chip">돈가스</li>
+            <li class="chip">수프</li>
+            <li class="chip">샐러드</li>
+            <li class="chip">잡곡밥</li>
+          </ul>
+          <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-4">메뉴 구성 자세히 보기</button>
+          <div class="panel" id="panel-4" hidden>
+            <h3>메뉴 구성</h3>
+            <ol>
+              <li>돈가스</li>
+              <li>수프</li>
+              <li>샐러드</li>
+              <li>잡곡밥</li>
+            </ol>
+            <p class="panel-meta">2026년 12월 24일 목요일 · 4가지</p>
+          </div>
+        </article>
+
+        <article class="card" data-keywords="금요일 카레라이스 카레라이스 미역국 단무지">
+          <div class="card__top">
+            <span class="day">금요일</span>
+            <span class="date">12월 25일</span>
+          </div>
+          <h3 class="card__menu">카레라이스</h3>
+          <p class="composition-label" id="comp-label-5">메뉴 구성</p>
+          <ul class="chips" aria-labelledby="comp-label-5">
+            <li class="chip">카레라이스</li>
+            <li class="chip">미역국</li>
+            <li class="chip">단무지</li>
+          </ul>
+          <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-5">메뉴 구성 자세히 보기</button>
+          <div class="panel" id="panel-5" hidden>
+            <h3>메뉴 구성</h3>
+            <ol>
+              <li>카레라이스</li>
+              <li>미역국</li>
+              <li>단무지</li>
+            </ol>
+            <p class="panel-meta">2026년 12월 25일 금요일 · 3가지</p>
+          </div>
+        </article>
+      </div>
+
+      <p id="emptyState" class="empty" hidden>검색어와 일치하는 메뉴가 없습니다. 검색어를 지우거나 다른 단어로 찾아보세요.</p>
+    </section>
+
+    <p class="note">※ 5개 후보이며, 요일별로 하나씩 배정했습니다. 취향에 따라 메뉴를 바꿔도 됩니다.<br>
+    이 페이지의 메뉴와 구성은 제공된 자료에만 있는 내용이며, 가격이나 알레르기 정보는 담고 있지 않습니다.</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var input = document.getElementById("menuSearch");
+  var reset = document.getElementById("resetSearch");
+  var status = document.getElementById("searchStatus");
+  var grid = document.getElementById("menuGrid");
+  var empty = document.getElementById("emptyState");
+  var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
+
+  function normalize(value) {
+    return String(value).trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  function matches(card, query) {
+    if (!query) {
+      return true;
+    }
+    return normalize(card.getAttribute("data-keywords")).indexOf(query) !== -1;
+  }
+
+  function update() {
+    var query = normalize(input.value);
+    var shown = 0;
+
+    cards.forEach(function (card) {
+      var show = matches(card, query);
+      card.hidden = !show;
+      if (show) {
+        shown += 1;
+      }
+    });
+
+    empty.hidden = shown !== 0;
+
+    if (!query) {
+      status.textContent = "전체 5개 메뉴를 표시합니다.";
+    } else if (shown === 0) {
+      status.textContent = "‘" + input.value.trim() + "’에 맞는 메뉴가 없습니다.";
+    } else {
+      status.textContent = "‘" + input.value.trim() + "’에 맞는 메뉴 " + shown + "개를 표시합니다.";
+    }
+
+    reset.disabled = query === "";
+  }
+
+  input.addEventListener("input", update);
+  reset.addEventListener("click", function () {
+    input.value = "";
+    input.focus();
+    update();
+  });
+
+  cards.forEach(function (card) {
+    var toggle = card.querySelector(".toggle");
+    toggle.addEventListener("click", function () {
+      var panel = document.getElementById(toggle.getAttribute("aria-controls"));
+      var expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+      panel.hidden = expanded;
+    });
+  });
+
+  grid.addEventListener("click", function (event) {
+    var card = event.target.closest(".card");
+    if (!card || event.target.closest(".toggle")) {
+      return;
+    }
+    card.querySelector(".toggle").click();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
